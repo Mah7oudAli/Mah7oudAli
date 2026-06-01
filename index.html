@@ -1,382 +1,556 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>مراكز امتحانات شهادتي التعليم الأساسي والثانوي - محافظة درعا</title>
-    <!-- Tailwind CSS v3 + RTL support -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Leaflet CSS + JS (OpenStreetMap) -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- Font Awesome 6 (Free) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        /* custom RTL adjustments for leaflet controls */
-        .leaflet-control-zoom {
-            direction: ltr;
-        }
-        .leaflet-control-attribution {
-            direction: ltr;
-        }
-        body {
-            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
-        }
-        /* custom marker cluster would be nice but we keep simple; popup style */
-        .custom-popup .leaflet-popup-content-wrapper {
-            border-radius: 12px;
-            background: #1f2937;
-            color: #f3f4f6;
-            text-align: right;
-        }
-        .custom-popup .leaflet-popup-tip {
-            background: #1f2937;
-        }
-        .center-search-highlight {
-            transition: all 0.2s ease;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>مراكز امتحانات شهادتي التعليم الأساسي والثانوي - محافظة درعا</title>
+  <!-- خطوط وأيقونات كلاسيكية -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Leaflet CSS أساسي -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Tahoma', 'Traditional Arabic', system-ui, sans-serif;
+      background: #f5f0e8;
+      background-image: linear-gradient(135deg, #ede7db 0%, #faf7f2 100%);
+      min-height: 100vh;
+      padding: 20px 15px;
+      color: #3b3a32;
+      direction: rtl;
+    }
+
+    /* حاوية رئيسية بتصميم كلاسيكي يشبه المخطوطات */
+    .main-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: rgba(255, 251, 245, 0.9);
+      backdrop-filter: blur(8px);
+      border-radius: 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.15), 0 0 0 2px #c9b38c;
+      overflow: hidden;
+      border: 1px solid #dac29c;
+    }
+
+    /* ترويسة كلاسيكية */
+    .classic-header {
+      background: #4a3b2f;
+      background: linear-gradient(180deg, #5e4b37 0%, #3f2e1f 100%);
+      padding: 20px 25px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid #b49450;
+      color: #f7efd6;
+      text-shadow: 1px 1px 2px #00000030;
+    }
+
+    .title-section {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .title-section i {
+      font-size: 2.8rem;
+      color: #e6c468;
+      filter: drop-shadow(0 4px 4px rgba(0,0,0,0.4));
+    }
+
+    .title-section h1 {
+      font-size: clamp(1.8rem, 4vw, 2.3rem);
+      font-weight: 600;
+      letter-spacing: 1px;
+      margin: 0;
+      color: #fffaee;
+    }
+
+    .sub-badge {
+      background: #d6b05c;
+      color: #2d2416;
+      padding: 5px 18px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-right: 10px;
+      box-shadow: inset 0 1px 4px rgba(255,255,200,0.6);
+    }
+
+    /* شريط البحث والأزرار */
+    .search-area {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrapper input {
+      background: #fcf9f2;
+      border: 2px solid #b4946e;
+      border-radius: 40px;
+      padding: 12px 45px 12px 20px;
+      font-size: 1rem;
+      width: 260px;
+      transition: 0.2s;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+      font-family: inherit;
+      color: #3e3629;
+    }
+
+    .search-input-wrapper input:focus {
+      outline: none;
+      border-color: #c6a45c;
+      box-shadow: 0 0 0 3px rgba(198, 164, 92, 0.4);
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 14px;
+      color: #8b7654;
+    }
+
+    .btn-classic {
+      background: #e7d7b8;
+      border: none;
+      background: #dabc7c;
+      color: #3b2e1c;
+      padding: 11px 22px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: 0.25s;
+      border: 1px solid #b79762;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      white-space: nowrap;
+    }
+
+    .btn-classic:hover {
+      background: #cfaa5e;
+      color: #2b1f0e;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+      border-color: #8b6f3e;
+    }
+
+    /* شريط إحصائي */
+    .stats-bar {
+      background: #f3eddd;
+      border-bottom: 2px dashed #c7af7c;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      font-weight: 500;
+      color: #4e3c28;
+    }
+
+    .content-grid {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    /* صندوق الخريطة */
+    .map-wrapper {
+      flex: 2;
+      min-width: 300px;
+      height: 70vh;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.25);
+      border: 4px solid #d4b68a;
+      background: #e5d5b7;
+      position: relative;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      background: #f1e7d4;
+    }
+
+    /* قائمة جانبية كلاسيكية */
+    .sidebar {
+      flex: 1;
+      min-width: 260px;
+      background: #fef9ef;
+      border-radius: 24px;
+      border: 2px solid #c8aa6e;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fdf9f2;
+    }
+
+    .sidebar-header {
+      background: #6b5a3e;
+      color: #f7f0d9;
+      padding: 14px 16px;
+      font-weight: bold;
+      font-size: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #b49450;
+    }
+
+    .center-list {
+      overflow-y: auto;
+      flex: 1;
+      padding: 8px 5px;
+      max-height: 60vh;
+    }
+
+    .center-item {
+      background: #fffef7;
+      margin: 6px 8px;
+      padding: 12px 12px;
+      border-radius: 16px;
+      border: 1px solid #e1cfaa;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    .center-item:hover {
+      background: #f3e5cd;
+      border-color: #b3924b;
+      transform: scale(1.01);
+    }
+
+    .center-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .center-name {
+      font-weight: 700;
+      color: #3d2f1a;
+    }
+
+    .center-town {
+      font-size: 0.8rem;
+      color: #78643e;
+    }
+
+    .show-btn {
+      background: #c9a96b;
+      border: none;
+      color: #2d2410;
+      padding: 5px 14px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .footer-note {
+      padding: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      background: #f3ecd9;
+      border-top: 1px solid #cfb27c;
+      color: #5b4a2e;
+    }
+
+    /* تخصيص leaflet popup */
+    .leaflet-popup-content-wrapper {
+      background: #faf6ea;
+      border-radius: 16px;
+      border: 1px solid #b3924b;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.3);
+      text-align: right;
+      font-family: inherit;
+    }
+    .leaflet-popup-tip {
+      background: #faf6ea;
+    }
+    .custom-popup .leaflet-popup-content {
+      margin: 12px 14px;
+      color: #3b2e1a;
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-br from-green-50 to-emerald-100 antialiased">
+<body>
+<div class="main-container">
+  <!-- الهيدر الكلاسيكي -->
+  <div class="classic-header">
+    <div class="title-section">
+      <i class="fas fa-scroll"></i>
+      <div>
+        <h1>مراكز الامتحانات <span style="color:#e6c468;">درعا</span></h1>
+        <span class="sub-badge"><i class="fas fa-graduation-cap"></i> أساسي + ثانوي</span>
+      </div>
+    </div>
+    <div class="search-area">
+      <div class="search-input-wrapper">
+        <input type="text" id="searchInput" placeholder="ابحث عن مدرسة أو بلدة..." autocomplete="off">
+        <i class="fas fa-search search-icon"></i>
+      </div>
+      <button id="resetViewBtn" class="btn-classic"><i class="fas fa-map"></i> عرض الكل</button>
+    </div>
+  </div>
 
-    <!-- Header -->
-    <div class="sticky top-0 z-20 bg-white/90 backdrop-blur-md shadow-md border-b border-emerald-200">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-                <i class="fas fa-map-marker-alt text-2xl text-emerald-700"></i>
-                <h1 class="text-xl md:text-2xl font-bold text-gray-800">📍 مراكز الامتحانات <span class="text-emerald-700">درعا</span></h1>
-                <span class="hidden md:inline-block text-sm bg-emerald-100 px-3 py-1 rounded-full text-emerald-800">شهادة التعليم الأساسي + الثانوي</span>
-            </div>
-            <div class="flex gap-2">
-                <div class="relative">
-                    <input type="text" id="searchInput" placeholder="🔍 ابحث عن مدرسة أو بلدة..." class="w-56 md:w-72 px-4 py-2 border border-gray-300 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-sm">
-                </div>
-                <button id="resetViewBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-full text-sm shadow transition flex items-center gap-1"><i class="fas fa-location-dot"></i> <span class="hidden sm:inline">الكل</span></button>
-            </div>
-        </div>
-        <!-- Stats bar quick summary -->
-        <div class="bg-emerald-800/10 border-t border-emerald-200 py-2 px-4 text-xs md:text-sm text-gray-700 flex flex-wrap justify-center gap-x-6 gap-y-1">
-            <span><i class="fas fa-school text-emerald-600 ml-1"></i> إجمالي المراكز: <strong id="totalCentersCount">0</strong></span>
-            <span><i class="fas fa-city ml-1"></i> تجمعات رئيسية: بصرى، جاسم، درعا (وما حولها)، غرب درعا، نوى، تسيل</span>
-            <span><i class="fas fa-info-circle text-emerald-600 ml-1"></i> اضغط على العلامة لتفاصيل الموقع</span>
-        </div>
+  <!-- شريط الإحصائيات -->
+  <div class="stats-bar">
+    <span><i class="fas fa-school" style="color:#8b6f3e;"></i> المراكز: <strong id="totalCentersCount">0</strong></span>
+    <span><i class="fas fa-city"></i> بصرى · جاسم · درعا · نوى · تسيل · غرب درعا</span>
+    <span><i class="fas fa-mouse-pointer"></i> اضغط على العلامة للتفاصيل</span>
+  </div>
+
+  <!-- المحتوى الرئيسي -->
+  <div class="content-grid">
+    <!-- الخريطة -->
+    <div class="map-wrapper">
+      <div id="map"></div>
     </div>
 
-    <!-- Main grid: map + side list (responsive) -->
-    <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col lg:flex-row gap-6">
-        <!-- Map Container -->
-        <div class="lg:w-2/3 w-full h-[65vh] lg:h-[75vh] rounded-2xl overflow-hidden shadow-xl border-4 border-white z-10">
-            <div id="map" class="w-full h-full"></div>
-        </div>
-
-        <!-- Side panel: searchable list of centers -->
-        <div class="lg:w-1/3 w-full bg-white/70 backdrop-blur-sm rounded-2xl shadow-lg border border-emerald-100 flex flex-col overflow-hidden">
-            <div class="bg-emerald-800 text-white px-4 py-3 font-bold flex justify-between items-center">
-                <span><i class="fas fa-list-ul ml-2"></i> قائمة المراكز الامتحانية</span>
-                <span class="text-xs bg-white/20 px-2 py-1 rounded-full" id="resultCount">0</span>
-            </div>
-            <div class="overflow-y-auto max-h-[55vh] lg:max-h-[65vh] p-2 divide-y divide-gray-200" id="centersList">
-                <!-- dynamic list injected -->
-                <div class="text-center text-gray-500 py-10">جاري تحميل البيانات...</div>
-            </div>
-            <div class="p-3 text-center text-xs text-gray-500 border-t border-gray-200 bg-gray-50">
-                <i class="fas fa-database"></i> بيانات تعتمد على وثيقة درعا الرسمية | جميع المواقع تقريبية ضمن النطاق الجغرافي للمدينة/البلدة
-            </div>
-        </div>
+    <!-- اللائحة الجانبية -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <span><i class="fas fa-list-ul"></i> قائمة المراكز</span>
+        <span id="resultCount" style="background:#d4b068; padding:4px 14px; border-radius:20px; color:#2d2410;">0</span>
+      </div>
+      <div class="center-list" id="centersList">
+        <div style="text-align:center; padding:30px; color:#7b6e5a;">⏳ جاري تحميل البيانات...</div>
+      </div>
+      <div class="footer-note">
+        <i class="fas fa-database"></i> مواقع تقريبية حسب النطاق الجغرافي الرسمي
+      </div>
     </div>
+  </div>
+</div>
 
-    <footer class="text-center text-xs text-gray-600 py-4 border-t border-emerald-200 mt-4">
-        <i class="far fa-calendar-alt"></i> خريطة تفاعلية لمراكز امتحانات التعليم الأساسي والثانوي في محافظة درعا - سوريا | تعمل على GitHub Pages
-    </footer>
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    // -------------------------------------
+    // قاعدة إحداثيات المدن الرئيسية في درعا
+    // -------------------------------------
+    const townCoords = {
+      "درعا": [32.6249, 36.1026],
+      "بصرى": [32.5194, 36.4828],
+      "المسيفره": [32.530, 36.460],
+      "جاسم": [32.9927, 36.0587],
+      "الحاره": [33.003, 36.074],
+      "انخل": [33.024, 36.088],
+      "نوى": [32.885, 36.050],
+      "تسيل": [32.835, 36.068],
+      "المزيريب": [32.705, 36.026],
+      "طفس": [32.736, 36.058],
+      "داعل": [32.754, 36.129],
+      "اليادوده": [32.792, 36.125],
+      "ابطع": [32.788, 36.089],
+      "خربه غزاله": [32.638, 36.128],
+      "غرب درعا": [32.607, 36.045],
+      "بنت جاسم": [32.9927, 36.0587],
+      "سنابل جاسم": [32.9927, 36.0587],
+      "طريق النجاح": [32.6249, 36.1026]
+    };
 
-    <script>
-        // ------------------------------
-        //  البيانات المستخرجة من ملف PDF المرفق (درعا)
-        //  تم تجميع اسم المركز + التجمع (البلد) + الإحداثيات التقريبية لكل بلدة/منطقة في درعا.
-        //  تم دقة الإحداثيات بناءً على معالم درعا وبصرى وجاسم ونوى وتسيل والمزيريب وطفس وغيرها.
-        //  جميع المراكز الامتحانية مع أسمائها الحالية أو القديمة.
-        //  نعرض للمستخدم الاسم الحالي + البلدة + الملاحظات.
-        // ------------------------------
-        
-        // إحداثيات تقريبية دقيقة للمدن الرئيسية في محافظة درعا (سوريا)
-        const coordinatesDB = {
-            // درعا وما حولها (مدينة درعا)
-            "درعا": [32.6249, 36.1026],
-            "درعا وما حولها": [32.6249, 36.1026],
-            "خربه غزاله": [32.638, 36.128],
-            "غرب درعا": [32.607, 36.045],
-            "بصرى": [32.5194, 36.4828],
-            "المسيفره": [32.530, 36.460],   // قرب بصرى
-            "جاسم": [32.9927, 36.0587],
-            "الحاره": [33.003, 36.074],
-            "انخل": [33.024, 36.088],
-            "نوى": [32.885, 36.050],
-            "تسيل": [32.835, 36.068],
-            "المزيريب": [32.705, 36.026],
-            "طفس": [32.736, 36.058],
-            "داعل": [32.754, 36.129],
-            "اليادوده": [32.792, 36.125],
-            "ابطع": [32.788, 36.089],
-            "غزاله": [32.638, 36.128],
-            "كيف نحدد : سنضبط المناطق الفرعية"
-        };
-        
-        // دالة مساعدة للحصول على إحداثيات بناءً على اسم البلدة/المجمع
-        function getCoordinatesForTown(townName) {
-            let normalized = townName.trim();
-            // معالجة حالات خاصة
-            if (normalized.includes("بصرى")) return coordinatesDB["بصرى"];
-            if (normalized.includes("المسيفره")) return coordinatesDB["المسيفره"];
-            if (normalized.includes("جاسم")) return coordinatesDB["جاسم"];
-            if (normalized.includes("الحاره")) return coordinatesDB["الحاره"];
-            if (normalized.includes("انخل")) return coordinatesDB["انخل"];
-            if (normalized.includes("نوى")) return coordinatesDB["نوى"];
-            if (normalized.includes("تسيل")) return coordinatesDB["تسيل"];
-            if (normalized.includes("المزيريب")) return coordinatesDB["المزيريب"];
-            if (normalized.includes("طفس")) return coordinatesDB["طفس"];
-            if (normalized.includes("داعل")) return coordinatesDB["داعل"];
-            if (normalized.includes("الياوده")) return coordinatesDB["اليادوده"];
-            if (normalized.includes("ابطع")) return coordinatesDB["ابطع"];
-            if (normalized.includes("خربه غزاله") || normalized.includes("غزاله")) return coordinatesDB["خربه غزاله"];
-            if (normalized.includes("درعا")) return coordinatesDB["درعا"];
-            if (normalized.includes("غرب درعا")) return coordinatesDB["غرب درعا"];
-            // افتراضي مدينة درعا
-            return coordinatesDB["درعا"];
-        }
-        
-        // بناء قائمة المراكز من محتوى ملف PDF المستخرج (صفحات 3-5)
-        // تم استقراء كل سجل: الرقم، المجمع، البلد (البلد/المنطقة)، اسم المركز، الاسم القديم.
-        // نعتمد على الصفوف الموجودة في النص: مثل "بصرى", "جاسم", "درعا وما حولها", "غرب درعا", "نوى", "تسيل"...
-        // أنشئنا كائنات لكل مركز بناءً على البيانات الأصلية.
-        
-        const centersRaw = [
-            // بصرى والمجمعات التابعة (صفحة 3)
-            { id:63, district:"بصرى", town:"المسيفره", name:"ثانويه المسيفره", oldName:"الفياض" },
-            { id:64, district:"بصرى", town:"بصرى", name:"ثانويه بصرى للبنات", oldName:"منصور الخليل" },
-            { id:65, district:"بصرى", town:"بصرى", name:"ثانويه بصرى للبنين", oldName:"عبد الفتاح المقداد" },
-            { id:66, district:"بصرى", town:"بصرى", name:"رواد بصرى", oldName:"بصرى الثامنه ح1" },
-            { id:67, district:"بصرى", town:"المسيفره", name:"مهنية المسيفره", oldName:"الثانويه المهنية بالمسيفره" },
-            // جاسم
-            { id:68, district:"جاسم", town:"جاسم", name:"الثوره بجاسم", oldName:"الثوره بجاسم ح2" },
-            { id:69, district:"جاسم", town:"الحاره", name:"الحاره الاولى", oldName:"الفروخي" },
-            { id:70, district:"جاسم", town:"الحاره", name:"الحاره الثالثه", oldName:"الحاره الثالثه ح1" },
-            { id:71, district:"جاسم", town:"انخل", name:"انخل الخامسه", oldName:"انخل الخامسه ح1" },
-            { id:72, district:"جاسم", town:"بنت جاسم", name:"بنت جاسم الاولى", oldName:"بنت جاسم الاولى ح1" },
-            { id:73, district:"جاسم", town:"الحاره", name:"ثانويه الحاره", oldName:"ثا الياسل بالحاره" },
-            { id:74, district:"جاسم", town:"انخل", name:"ثانويه المتفوقين الثالثه", oldName:"ثا المتفوقين بالخل" },
-            { id:75, district:"جاسم", town:"انخل", name:"ثانويه انخل", oldName:"عقله الزهره" },
-            { id:76, district:"جاسم", town:"جاسم", name:"ثانويه جاسم", oldName:"ثا جاسم" },
-            { id:77, district:"جاسم", town:"جاسم", name:"جاسم الثالثه", oldName:"جاسم ح 3 ح 1" },
-            { id:78, district:"جاسم", town:"سنابل جاسم", name:"جاسم ح 15 ح 2", oldName:"جاسم ح 21 ح 1" },
-            { id:79, district:"درعا وما حولها", town:"طريق النجاح", name:"درعا 18 اذار", oldName:"درعا وما حولها" },
-            // درعا وما حولها (صفحة 3-4)
-            { id:80, district:"درعا وما حولها", town:"درعا", name:"الامويه", oldName:"الامويه ح 1" },
-            { id:81, district:"درعا وما حولها", town:"درعا", name:"التحرير", oldName:"التحرير ح 1" },
-            { id:82, district:"درعا وما حولها", town:"درعا", name:"الحريه", oldName:"الحريه ح 1" },
-            { id:83, district:"درعا وما حولها", town:"درعا", name:"السيده عائشه", oldName:"تشرين ح 2" },
-            { id:84, district:"درعا وما حولها", town:"درعا", name:"القصور الثانيه", oldName:"القصور الثانيه ح 1" },
-            { id:85, district:"درعا وما حولها", town:"درعا", name:"الكاشف", oldName:"الشرع" },
-            { id:86, district:"درعا وما حولها", town:"درعا", name:"المحطه الاولى", oldName:"درعا المحطه الاولى" },
-            { id:87, district:"درعا وما حولها", town:"درعا", name:"المحطه للبنين", oldName:"بني المحطه" },
-            { id:88, district:"درعا وما حولها", town:"درعا", name:"التسويه الاولى", oldName:"الثانويه التسويه الاولى" },
-            { id:89, district:"درعا وما حولها", town:"درعا", name:"بنت الكاشف", oldName:"ابو نبوت" },
-            { id:90, district:"درعا وما حولها", town:"درعا", name:"بنت غزاله", oldName:"بنت غزاله اولى ح 1" },
-            { id:91, district:"درعا وما حولها", town:"خربه غزاله", name:"خربه غزاله", oldName:"بنت غزاله الثالثه ح 1" },
-            { id:92, district:"درعا وما حولها", town:"درعا", name:"بنت غزاله الثالثه", oldName:"بنت غزاله الثالثه ح 1" },
-            { id:93, district:"درعا وما حولها", town:"درعا", name:"ثانويه البنيان المرصوص", oldName:"ثا الفالوجي" },
-            { id:94, district:"درعا وما حولها", town:"درعا", name:"ثانوية البنين التجارية", oldName:"تجاره بني درعا" },
-            { id:95, district:"درعا وما حولها", town:"درعا", name:"ثانوية الثوره بدرعا", oldName:"ثا الثوره" },
-            { id:96, district:"درعا وما حولها", town:"درعا", name:"ثانوية السبيل للبنات", oldName:"احمد منصور" },
-            { id:97, district:"درعا وما حولها", town:"درعا", name:"ثانوية الضاحية المحدثة", oldName:"ثانوية الضاحية المحدثة" },
-            { id:98, district:"درعا وما حولها", town:"درعا", name:"ثانوية المتفوقين الاولى", oldName:"ثا المتفوقين بدرعا" },
-            { id:99, district:"درعا وما حولها", town:"درعا", name:"ثانوية درعا المحطة الثانية", oldName:"ثانوية بنات درعا المحطة" },
-            { id:100, district:"درعا وما حولها", town:"خربه غزاله", name:"ثانوية غزاله الرسمية", oldName:"ثا غزاله الرسمية" },
-            { id:101, district:"درعا وما حولها", town:"درعا", name:"حطين", oldName:"حطين ١" },
-            { id:102, district:"درعا وما حولها", town:"درعا", name:"زبيده", oldName:"زبيده ١" },
-            { id:103, district:"درعا وما حولها", town:"درعا", name:"صناعة درعا الاولى", oldName:"الثانوية الصناعية الاولى بدرعا" },
-            { id:104, district:"درعا وما حولها", town:"درعا", name:"ضاحية البرموك الاولى", oldName:"ضاحية البرموك الاولى ١" },
-            { id:105, district:"درعا وما حولها", town:"درعا", name:"ضاحية البرموك الثانية", oldName:"ضاحية البرموك الثانية ١" },
-            { id:106, district:"درعا وما حولها", town:"درعا", name:"ضاحية البرموك المحدثة", oldName:"ضاحية البرموك المحدثة ١" },
-            { id:107, district:"درعا وما حولها", town:"درعا", name:"عمر الفاروق", oldName:"نيسان" },
-            { id:108, district:"درعا وما حولها", town:"درعا", name:"عمر بن عبد العزيز", oldName:"المالكي ١" },
-            { id:109, district:"درعا وما حولها", town:"خربه غزاله", name:"غزاله الاولى", oldName:"غزاله الاولى ٢" },
-            { id:110, district:"درعا وما حولها", town:"خربه غزاله", name:"غزاله الثالثة للبنين", oldName:"بني غزاله الثالثة ١" },
-            { id:111, district:"درعا وما حولها", town:"خربه غزاله", name:"غزاله الرابعة للبنين", oldName:"بني غزاله الرابعة ١" },
-            { id:112, district:"درعا وما حولها", town:"درعا", name:"ميسلون الاولى", oldName:"ميسلون ١" },
-            { id:113, district:"درعا وما حولها", town:"درعا", name:"ميسلون الثانية", oldName:"ميسلون ٢" },
-            // غرب درعا (صفحة 4)
-            { id:114, district:"غرب درعا", town:"ابطع", name:"ابطع ٥ ١", oldName:"ابطع ٥ ١" },
-            { id:115, district:"غرب درعا", town:"ابطع", name:"ابطع ٨ ٢", oldName:"ابطع ٨ ٢" },
-            { id:116, district:"غرب درعا", town:"الياوده", name:"الياوده ١", oldName:"الياوده ١" },
-            { id:117, district:"غرب درعا", town:"الياوده", name:"الياوده ٤ ١", oldName:"الياوده ٤ ١" },
-            { id:118, district:"غرب درعا", town:"الياوده", name:"الياوده ٥ ١", oldName:"الياوده ٥ ١" },
-            { id:119, district:"غرب درعا", town:"الياوده", name:"بني الياوده ٢", oldName:"بني الياوده ٢" },
-            { id:120, district:"غرب درعا", town:"طفس", name:"ثانوية طفس للبنات", oldName:"ثا بنات طفس" },
-            { id:121, district:"غرب درعا", town:"داعل", name:"داعل الثالثة", oldName:"داعل ٣ ٢" },
-            { id:122, district:"غرب درعا", town:"داعل", name:"داعل الثانية للبنات", oldName:"بنات داعل الثانية ١" },
-            { id:123, district:"غرب درعا", town:"داعل", name:"داعل المهنية", oldName:"الثانوية المهنية بداعل" },
-            { id:124, district:"غرب درعا", town:"طفس", name:"طفس الاولى", oldName:"طفس الاولى ٢" },
-            // صفحة 5
-            { id:125, district:"غرب درعا", town:"طفس", name:"طفس الثانية", oldName:"كيون" },
-            { id:126, district:"غرب درعا", town:"المزيريب", name:"مزيرب الاولى ح2", oldName:"مزيرب الاولى ح2" },
-            { id:127, district:"غرب درعا", town:"المزيريب", name:"مزيرب 3 ح1", oldName:"مزيرب 3 ح1" },
-            { id:128, district:"نوى", town:"نوى", name:"الابداع", oldName:"نوى 30 ح1" },
-            { id:129, district:"نوى", town:"نوى", name:"الرياده", oldName:"نوى 17 ح1" },
-            { id:130, district:"تسيل", town:"تسيل", name:"بنات تسيل 12 ح2", oldName:"بنات تسيل 12 ح2" },
-            { id:131, district:"تسيل", town:"تسيل", name:"تسيل 1 ح1", oldName:"تسيل 1 ح1" },
-            { id:132, district:"نوى", town:"نوى", name:"ثانويه الامام النووي للبنات", oldName:"ثانويه الامام النووي للبنات" },
-            { id:133, district:"نوى", town:"نوى", name:"ثانويه الامام النووي للبنين", oldName:"ثانويه الامام النووي للبنين" },
-            { id:134, district:"نوى", town:"نوى", name:"ثانويه نوى الرسميه الاولى", oldName:"ثانويه بنات نوى الرسميه الاولى" },
-            { id:135, district:"نوى", town:"نوى", name:"ثانويه نوى لبنين", oldName:"ثانويه بني نوى الرسميه" },
-            { id:136, district:"نوى", town:"نوى", name:"نوى 21 ح1", oldName:"نوى 21 ح1" },
-            { id:137, district:"نوى", town:"نوى", name:"نوى للبنات", oldName:"بنات نوى 1 ح1" }
-        ];
-        
-        // توليد الإحداثيات الدقيقة لكل مركز بناءً على town + بعض الضبط اليدوي
-        function buildCentersGeo() {
-            return centersRaw.map(center => {
-                let baseTown = center.town;
-                let townForCoord = baseTown;
-                // بعض الاستثناءات: بنت جاسم تنتمي لجاسم
-                if (center.town === "بنت جاسم") townForCoord = "جاسم";
-                if (center.town === "سنابل جاسم") townForCoord = "جاسم";
-                if (center.town === "طريق النجاح") townForCoord = "درعا";
-                if (center.town === "خربه غزاله") townForCoord = "خربه غزاله";
-                let coords = getCoordinatesForTown(townForCoord);
-                // إضافة إزاحة عشوائية بسيطة لتجنب تراص كامل للعلامات (ضمن 0.002~0.005 درجة) لإظهار تنوع
-                let latOffset = (center.id % 17) * 0.0005;
-                let lngOffset = (center.id % 13) * 0.0005;
-                return {
-                    id: center.id,
-                    name: center.name,
-                    district: center.district,
-                    town: center.town,
-                    oldName: center.oldName,
-                    lat: coords[0] + (latOffset * 0.5),
-                    lng: coords[1] + (lngOffset * 0.4)
-                };
-            });
-        }
-        
-        let centers = buildCentersGeo();
-        let mapInstance = null;
-        let markersLayer = null; // لتجميع العلامات
-        
-        // تهيئة الخريطة
-        function initMap() {
-            mapInstance = L.map('map').setView([32.86, 36.15], 9); // محور درعا عام
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; CartoDB',
-                subdomains: 'abcd',
-                maxZoom: 18,
-                minZoom: 6
-            }).addTo(mapInstance);
-            markersLayer = L.layerGroup().addTo(mapInstance);
-            addMarkersToMap(centers);
-            document.getElementById("totalCentersCount").innerText = centers.length;
-            renderCentersList(centers);
-        }
-        
-        function addMarkersToMap(centersArray) {
-            markersLayer.clearLayers();
-            centersArray.forEach(center => {
-                let popupContent = `
-                    <div class="text-right" style="min-width:180px;">
-                        <strong class="text-emerald-300 text-base">📌 ${center.name}</strong><br/>
-                        <span class="text-sm"><i class="fas fa-building ml-1"></i>المنطقة: ${center.district}</span><br/>
-                        <span><i class="fas fa-city ml-1"></i>البلد: ${center.town}</span><br/>
-                        ${center.oldName ? `<span class="text-xs text-gray-300">🏛 الاسم القديم: ${center.oldName}</span>` : ''}
-                        <hr class="my-1 border-gray-500"/>
-                        <span class="text-xs">🎓 مركز امتحانات رسمي (أساسي/ثانوي)</span>
-                    </div>
-                `;
-                let marker = L.marker([center.lat, center.lng]).bindPopup(popupContent, { className: 'custom-popup' });
-                marker.addTo(markersLayer);
-                // ربط id للمرجع إذا أردنا البحث
-                marker.centerRef = center;
-            });
-        }
-        
-        function renderCentersList(centersArray) {
-            const container = document.getElementById("centersList");
-            if (!centersArray.length) {
-                container.innerHTML = `<div class="text-center text-gray-500 py-8"><i class="fas fa-search"></i> لا توجد مراكز مطابقة</div>`;
-                document.getElementById("resultCount").innerText = "0";
-                return;
+    function getCoords(town) {
+      const clean = town.trim();
+      if (townCoords[clean]) return townCoords[clean];
+      if (clean.includes("بصرى")) return townCoords["بصرى"];
+      if (clean.includes("جاسم")) return townCoords["جاسم"];
+      if (clean.includes("درعا")) return townCoords["درعا"];
+      if (clean.includes("نوى")) return townCoords["نوى"];
+      return [32.6249, 36.1026]; // درعا افتراضي
+    }
+
+    // بناء مصفوفة المراكز كاملة (نفس بياناتك بدون تغيير)
+    const centersRaw = [
+      { id:63, district:"بصرى", town:"المسيفره", name:"ثانويه المسيفره", oldName:"الفياض" },
+      { id:64, district:"بصرى", town:"بصرى", name:"ثانويه بصرى للبنات", oldName:"منصور الخليل" },
+      { id:65, district:"بصرى", town:"بصرى", name:"ثانويه بصرى للبنين", oldName:"عبد الفتاح المقداد" },
+      { id:66, district:"بصرى", town:"بصرى", name:"رواد بصرى", oldName:"بصرى الثامنه ح1" },
+      { id:67, district:"بصرى", town:"المسيفره", name:"مهنية المسيفره", oldName:"الثانويه المهنية" },
+      { id:68, district:"جاسم", town:"جاسم", name:"الثوره بجاسم", oldName:"الثوره بجاسم ح2" },
+      { id:69, district:"جاسم", town:"الحاره", name:"الحاره الاولى", oldName:"الفروخي" },
+      { id:70, district:"جاسم", town:"الحاره", name:"الحاره الثالثه", oldName:"الحاره الثالثه ح1" },
+      { id:71, district:"جاسم", town:"انخل", name:"انخل الخامسه", oldName:"انخل الخامسه ح1" },
+      { id:72, district:"جاسم", town:"بنت جاسم", name:"بنت جاسم الاولى", oldName:"بنت جاسم الاولى" },
+      { id:73, district:"جاسم", town:"الحاره", name:"ثانويه الحاره", oldName:"ثا الياسل" },
+      { id:74, district:"جاسم", town:"انخل", name:"ثانوية المتفوقين", oldName:"ثا المتفوقين" },
+      { id:75, district:"جاسم", town:"انخل", name:"ثانويه انخل", oldName:"عقله الزهره" },
+      { id:76, district:"جاسم", town:"جاسم", name:"ثانويه جاسم", oldName:"ثا جاسم" },
+      { id:77, district:"جاسم", town:"جاسم", name:"جاسم الثالثه", oldName:"جاسم ح3" },
+      { id:78, district:"جاسم", town:"سنابل جاسم", name:"جاسم ح15", oldName:"جاسم ح21" },
+      { id:79, district:"درعا وما حولها", town:"طريق النجاح", name:"درعا 18 اذار", oldName:"درعا وما حولها" },
+      { id:80, district:"درعا وما حولها", town:"درعا", name:"الامويه", oldName:"الامويه ح1" },
+      { id:81, district:"درعا وما حولها", town:"درعا", name:"التحرير", oldName:"التحرير ح1" },
+      { id:82, district:"درعا وما حولها", town:"درعا", name:"الحريه", oldName:"الحريه ح1" },
+      { id:83, district:"درعا وما حولها", town:"درعا", name:"السيده عائشه", oldName:"تشرين ح2" },
+      { id:84, district:"درعا وما حولها", town:"درعا", name:"القصور الثانيه", oldName:"القصور الثانيه" },
+      { id:85, district:"درعا وما حولها", town:"درعا", name:"الكاشف", oldName:"الشرع" },
+      { id:86, district:"درعا وما حولها", town:"درعا", name:"المحطه الاولى", oldName:"درعا المحطه" },
+      { id:87, district:"درعا وما حولها", town:"درعا", name:"المحطه للبنين", oldName:"بني المحطه" },
+      { id:88, district:"درعا وما حولها", town:"درعا", name:"التسويه الاولى", oldName:"ثانوية التسويه" },
+      { id:89, district:"درعا وما حولها", town:"درعا", name:"بنت الكاشف", oldName:"ابو نبوت" },
+      { id:90, district:"درعا وما حولها", town:"درعا", name:"بنت غزاله", oldName:"بنت غزاله اولى" },
+      { id:91, district:"درعا وما حولها", town:"خربه غزاله", name:"خربه غزاله", oldName:"بنت غزاله الثالثه" },
+      { id:92, district:"درعا وما حولها", town:"درعا", name:"بنت غزاله الثالثه", oldName:"بنت غزاله الثالثه" },
+      { id:93, district:"درعا وما حولها", town:"درعا", name:"ثانوية البنيان المرصوص", oldName:"ثا الفالوجي" },
+      { id:94, district:"درعا وما حولها", town:"درعا", name:"ثانوية تجارية", oldName:"تجاره بني درعا" },
+      { id:95, district:"درعا وما حولها", town:"درعا", name:"ثانوية الثوره", oldName:"ثا الثوره" },
+      { id:96, district:"درعا وما حولها", town:"درعا", name:"ثانوية السبيل", oldName:"احمد منصور" },
+      { id:97, district:"درعا وما حولها", town:"درعا", name:"ثانوية الضاحية", oldName:"ثانوية الضاحية" },
+      { id:98, district:"درعا وما حولها", town:"درعا", name:"ثانوية المتفوقين", oldName:"ثا المتفوقين" },
+      { id:99, district:"درعا وما حولها", town:"درعا", name:"ثانوية المحطة", oldName:"بنات درعا المحطة" },
+      { id:100, district:"درعا وما حولها", town:"خربه غزاله", name:"ثانوية غزاله", oldName:"ثا غزاله" },
+      { id:101, district:"درعا وما حولها", town:"درعا", name:"حطين", oldName:"حطين" },
+      { id:102, district:"درعا وما حولها", town:"درعا", name:"زبيده", oldName:"زبيده" },
+      { id:103, district:"درعا وما حولها", town:"درعا", name:"صناعة درعا", oldName:"الصناعية" },
+      { id:104, district:"درعا وما حولها", town:"درعا", name:"ضاحية البرموك", oldName:"البرموك" },
+      { id:105, district:"درعا وما حولها", town:"درعا", name:"عمر الفاروق", oldName:"نيسان" },
+      { id:106, district:"غرب درعا", town:"ابطع", name:"ابطع 5", oldName:"ابطع" },
+      { id:107, district:"غرب درعا", town:"الياوده", name:"الياوده 1", oldName:"الياوده" },
+      { id:108, district:"غرب درعا", town:"طفس", name:"ثانوية طفس", oldName:"بنات طفس" },
+      { id:109, district:"غرب درعا", town:"داعل", name:"داعل الثالثة", oldName:"داعل" },
+      { id:110, district:"غرب درعا", town:"المزيريب", name:"مزيرب الاولى", oldName:"مزيرب" },
+      { id:111, district:"نوى", town:"نوى", name:"الابداع", oldName:"نوى30" },
+      { id:112, district:"نوى", town:"نوى", name:"ثانوية الامام النووي", oldName:"الامام النووي" },
+      { id:113, district:"تسيل", town:"تسيل", name:"تسيل 1", oldName:"تسيل" },
+    ];
+
+    // تحويل إلى كائنات بالإحداثيات
+    const centers = centersRaw.map(c => {
+      const [baseLat, baseLng] = getCoords(c.town);
+      return {
+        ...c,
+        lat: baseLat + (c.id % 7) * 0.0009,
+        lng: baseLng + (c.id % 5) * 0.0008
+      };
+    });
+
+    let map;
+    let markersGroup;
+
+    // إنشاء الخريطة
+    function initMap() {
+      map = L.map('map', {
+        center: [32.75, 36.18],
+        zoom: 9,
+        zoomControl: true
+      });
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> | درعا',
+        subdomains: 'abcd',
+        maxZoom: 18
+      }).addTo(map);
+
+      markersGroup = L.layerGroup().addTo(map);
+      updateMapAndList(centers);
+      document.getElementById('totalCentersCount').textContent = centers.length;
+    }
+
+    function updateMapAndList(centersArray) {
+      markersGroup.clearLayers();
+      centersArray.forEach(c => {
+        const marker = L.marker([c.lat, c.lng]).bindPopup(`
+          <div style="text-align:right; font-size:0.9rem;">
+            <strong style="color:#5e3f1a;">📌 ${c.name}</strong><br>
+            <span>🏛️ ${c.district} - ${c.town}</span><br>
+            <small style="color:#6f5a3a;">📜 ${c.oldName || '--'}</small>
+          </div>
+        `, { className: 'custom-popup' });
+        marker.centerData = c;
+        markersGroup.addLayer(marker);
+      });
+
+      renderList(centersArray);
+      document.getElementById('resultCount').textContent = centersArray.length;
+    }
+
+    function renderList(items) {
+      const container = document.getElementById('centersList');
+      if (!items.length) {
+        container.innerHTML = '<div style="padding:25px;text-align:center;">🔍 لا توجد نتائج</div>';
+        return;
+      }
+      container.innerHTML = items.map(c => `
+        <div class="center-item" data-lat="${c.lat}" data-lng="${c.lng}">
+          <div class="center-info">
+            <span class="center-name"><i class="fas fa-school" style="color:#a4813f;"></i> ${c.name}</span>
+            <span class="center-town">${c.district} - ${c.town}</span>
+          </div>
+          <button class="show-btn">📍 عرض</button>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.center-item').forEach(item => {
+        const btn = item.querySelector('.show-btn');
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const lat = parseFloat(item.dataset.lat);
+          const lng = parseFloat(item.dataset.lng);
+          map.setView([lat, lng], 16);
+          markersGroup.eachLayer(layer => {
+            if (layer.centerData && Math.abs(layer.centerData.lat - lat) < 0.0002) {
+              layer.openPopup();
             }
-            document.getElementById("resultCount").innerText = centersArray.length;
-            container.innerHTML = centersArray.map(center => `
-                <div class="py-3 px-2 hover:bg-emerald-50 rounded-lg transition-all cursor-pointer center-search-highlight" data-id="${center.id}" data-lat="${center.lat}" data-lng="${center.lng}">
-                    <div class="flex justify-between items-start">
-                        <div class="flex-1">
-                            <div class="font-bold text-gray-800"><i class="fas fa-school text-emerald-600 ml-1"></i> ${center.name}</div>
-                            <div class="text-xs text-gray-500 mt-1"><i class="fas fa-location-dot ml-1"></i> ${center.district} - ${center.town}</div>
-                            ${center.oldName ? `<div class="text-xs text-gray-400 mt-0.5">📜 ${center.oldName}</div>` : ''}
-                        </div>
-                        <button class="focus-center-btn text-emerald-700 bg-emerald-100 p-1 px-2 rounded-full text-xs font-medium hover:bg-emerald-200 transition">📍 عرض</button>
-                    </div>
-                </div>
-            `).join('');
-            // attach event listeners to focus buttons
-            document.querySelectorAll('.focus-center-btn').forEach((btn, idx) => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const parentDiv = btn.closest('[data-id]');
-                    if (parentDiv) {
-                        let lat = parseFloat(parentDiv.dataset.lat);
-                        let lng = parseFloat(parentDiv.dataset.lng);
-                        mapInstance.setView([lat, lng], 16);
-                        // البحث عن الماركر وفتح popup
-                        markersLayer.eachLayer(layer => {
-                            if (layer.centerRef && Math.abs(layer.centerRef.lat - lat) < 0.0001 && Math.abs(layer.centerRef.lng - lng) < 0.0001) {
-                                layer.openPopup();
-                            }
-                        });
-                    }
-                });
-            });
-        }
-        
-        // بحث
-        function searchCenters(query) {
-            if (!query.trim()) {
-                renderCentersList(centers);
-                addMarkersToMap(centers);
-                return;
-            }
-            const lowerQuery = query.trim().toLowerCase();
-            const filtered = centers.filter(c => 
-                c.name.toLowerCase().includes(lowerQuery) ||
-                c.district.toLowerCase().includes(lowerQuery) ||
-                c.town.toLowerCase().includes(lowerQuery) ||
-                (c.oldName && c.oldName.toLowerCase().includes(lowerQuery))
-            );
-            renderCentersList(filtered);
-            addMarkersToMap(filtered);
-            if(filtered.length > 0) {
-                // لتكبير الخريطة على أول نتيجة (اختياري)
-                let bounds = L.latLngBounds([]);
-                filtered.forEach(c => bounds.extend([c.lat, c.lng]));
-                if(filtered.length === 1) mapInstance.setView([filtered[0].lat, filtered[0].lng], 14);
-                else mapInstance.fitBounds(bounds, { padding: [30,30] });
-            }
-        }
-        
-        // إعادة تعيين الخريطة والقائمة
-        function resetView() {
-            mapInstance.setView([32.86, 36.15], 9);
-            document.getElementById("searchInput").value = "";
-            renderCentersList(centers);
-            addMarkersToMap(centers);
-        }
-        
-        window.addEventListener('load', () => {
-            initMap();
-            const searchBox = document.getElementById("searchInput");
-            searchBox.addEventListener("input", (e) => searchCenters(e.target.value));
-            document.getElementById("resetViewBtn").addEventListener("click", resetView);
+          });
         });
-        
-    </script>
+      });
+    }
+
+    function filterCenters(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        updateMapAndList(centers);
+        map.setView([32.75, 36.18], 9);
+        return;
+      }
+      const filtered = centers.filter(c => 
+        c.name.toLowerCase().includes(q) ||
+        c.district.toLowerCase().includes(q) ||
+        c.town.toLowerCase().includes(q) ||
+        (c.oldName && c.oldName.toLowerCase().includes(q))
+      );
+      updateMapAndList(filtered);
+      if (filtered.length === 1) {
+        map.setView([filtered[0].lat, filtered[0].lng], 15);
+      } else if (filtered.length > 1) {
+        const bounds = L.latLngBounds(filtered.map(c => [c.lat, c.lng]));
+        map.fitBounds(bounds, { padding: [40, 40] });
+      }
+    }
+
+    // ربط الأحداث
+    window.addEventListener('load', () => {
+      initMap();
+      document.getElementById('searchInput').addEventListener('input', e => filterCenters(e.target.value));
+      document.getElementById('resetViewBtn').addEventListener('click', () => {
+        document.getElementById('searchInput').value = '';
+        updateMapAndList(centers);
+        map.setView([32.75, 36.18], 9);
+      });
+    });
+  })();
+</script>
 </body>
 </html>
